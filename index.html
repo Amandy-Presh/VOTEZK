@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VoteZK — Mobile App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #e8eaf0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  background-image: radial-gradient(circle at 30% 20%, #d0f0e8 0%, transparent 50%),
+                    radial-gradient(circle at 70% 80%, #ddd8f8 0%, transparent 50%);
+}
+
+/* ─── PHONE SHELL ─── */
+.phone-shell {
+  width: 305px;
+  height: 580px;
+  background: #111;
+  border-radius: 54px;
+  padding: 14px;
+  box-shadow:
+    0 0 0 1px #333,
+    0 0 0 3px #222,
+    0 40px 80px rgba(0,0,0,.45),
+    0 8px 20px rgba(0,0,0,.3),
+    inset 0 0 0 1px #444;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Side buttons */
+.phone-shell::before {
+  content:'';
+  position:absolute;
+  left:-3px; top:120px;
+  width:3px; height:36px;
+  background:#333;
+  border-radius:2px 0 0 2px;
+  box-shadow: 0 50px 0 #333, 0 90px 0 #333;
+}
+.phone-shell::after {
+  content:'';
+  position:absolute;
+  right:-3px; top:150px;
+  width:3px; height:64px;
+  background:#333;
+  border-radius:0 2px 2px 0;
+}
+
+/* ─── SCREEN ─── */
+.phone-screen {
+  width: 100%;
+  height: 100%;
+  background: #f7f8fa;
+  border-radius: 42px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── STATUS BAR ─── */
+.status-bar {
+  height: 44px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+}
+
+.status-time { font-size: 15px; font-weight: 800; color: #111; }
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons span { font-size: 10px; color: #111; }
+
+/* Dynamic island */
+.dynamic-island {
+  position: absolute;
+  top: 10px; left: 50%; transform: translateX(-50%);
+  width: 80px; height: 24px;
+  background: #111;
+  border-radius: 20px;
+}
+
+/* ─── INNER APP AREA ─── */
+.app-area {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── PAGES ─── */
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f7f8fa;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(30px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+.page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+
+.page.exit-left {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+/* ─── SCROLLABLE CONTENT ─── */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ─── WELCOME PAGE ─── */
+.welcome-bg {
+  flex: 1;
+  background: linear-gradient(160deg, #00a878 0%, #008060 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+  text-align: center;
+  height: 200px;;
+}
+
+.app-icon {
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,.2);
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.3);
+}
+
+.app-title { font-size: 38px; font-weight: 900; color: #fff; letter-spacing: -1px; margin-bottom: 8px; }
+.app-title span { color: rgba(255,255,255,.7); }
+.app-tagline { font-size: 16px; color: rgba(255,255,255,.8); line-height: 1.5; max-width: 220px; }
+
+.welcome-bottom {
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 28px 24px 20px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,.08);
+}
+
+.welcome-bottom h3 {
+  font-size: 20px; font-weight: 800; margin-bottom: 4px; color: #111;
+}
+.welcome-bottom p {
+  font-size: 14px; color: #888; margin-bottom: 20px; line-height: 1.5;
+}
+
+/* ─── BUTTONS ─── */
+.btn-green {
+  display: block; width: 100%;
+  background: #00a878; color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px; font-weight: 800;
+  padding: 16px; border-radius: 16px;
+  border: none; cursor: pointer;
+  margin-bottom: 12px;
+  transition: transform .15s, opacity .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-green:active { transform: scale(.97); opacity:.9; }
+
+.btn-outline {
+  display: block; width: 100%;
+  background: transparent; color: #00a878;
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px; font-weight: 700;
+  padding: 15px; border-radius: 16px;
+  border: 2px solid #00a878; cursor: pointer;
+  transition: transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-outline:active { transform: scale(.97); }
+
+.btn-ghost {
+  display: block; width: 100%;
+  background: transparent; color: #aaa;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px; font-weight: 600;
+  padding: 12px; border-radius: 14px;
+  border: none; cursor: pointer;
+  margin-top: 4px;
+}
+
+/* ─── TOP BAR ─── */
+.top-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px 10px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  width: 36px; height: 36px;
+  background: #f5f5f5; border: none;
+  border-radius: 12px; cursor: pointer;
+  font-size: 18px; display: flex;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.top-bar h2 { font-size: 17px; font-weight: 800; color: #111; }
+.top-bar-right { margin-left: auto; font-size: 13px; color: #00a878; font-weight: 700; cursor: pointer; }
+
+/* ─── PROGRESS DOTS ─── */
+.pdots {
+  display: flex; gap: 6px;
+  justify-content: center; padding: 12px 0 4px;
+  flex-shrink: 0; background: #f7f8fa;
+}
+.pd { width: 7px; height: 7px; border-radius: 50%; background: #ddd; transition: all .3s; }
+.pd.a { background: #00a878; width: 20px; border-radius: 4px; }
+.pd.d { background: #00a878; }
+
+/* ─── BODY PADDING ─── */
+.pad { padding: 20px 20px 16px; }
+
+.section-heading { font-size: 22px; font-weight: 800; color: #111; margin-bottom: 6px; }
+.section-sub { font-size: 14px; color: #888; line-height: 1.5; margin-bottom: 22px; }
+
+/* ─── FORM ─── */
+.inp-label { font-size: 13px; font-weight: 700; color: #555; margin-bottom: 6px; display: block; }
+
+.inp {
+  width: 100%; padding: 14px 16px;
+  border-radius: 14px; border: 2px solid #eee;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px; font-weight: 600;
+  color: #111; background: #fff; outline: none;
+  transition: border-color .2s;
+}
+.inp:focus { border-color: #00a878; }
+.inp-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.inp-row .inp:first-child { width: 90px; flex-shrink: 0; font-size: 14px; padding: 14px 8px; }
+.inp-row .inp:last-child { flex: 1; }
+
+/* ─── OTP ─── */
+.otp-row { display: flex; gap: 8px; justify-content: center; margin: 10px 0 18px; }
+.otp-b {
+  width: 42px; height: 52px;
+  border-radius: 12px; border: 2px solid #eee;
+  background: #fff; font-size: 22px; font-weight: 800;
+  text-align: center; font-family: 'Nunito', sans-serif;
+  color: #111; outline: none; transition: border-color .2s;
+}
+.otp-b:focus { border-color: #00a878; }
+.otp-b.ok { border-color: #00a878; background: #f0fbf7; }
+
+/* ─── PILL NOTE ─── */
+.note {
+  background: #f0fbf7; border-radius: 14px;
+  padding: 12px 14px; font-size: 13px;
+  color: #2d7a5f; line-height: 1.5;
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 14px;
+}
+.note .ni { font-size: 18px; flex-shrink: 0; }
+
+/* ─── ROLE CARDS ─── */
+.role-card {
+  background: #fff; border-radius: 18px;
+  padding: 18px 16px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; border: 2px solid transparent;
+  box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  transition: border-color .2s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.role-card:active { transform: scale(.98); }
+.role-card .ri { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.role-card .ri.g { background: #e8f5f0; }
+.role-card .ri.p { background: #eeebff; }
+.role-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 2px; color: #111; }
+.role-card p { font-size: 13px; color: #888; }
+.role-card .arr { margin-left: auto; font-size: 18px; color: #ccc; flex-shrink: 0; }
+
+/* ─── VERIFY OPTIONS ─── */
+.vopt {
+  background: #fff; border-radius: 16px;
+  padding: 16px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; border: 2px solid transparent;
+  box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  transition: border-color .2s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.vopt:active { transform: scale(.98); }
+.vopt.sel { border-color: #00a878; background: #f0fbf7; }
+.vopt .vi { font-size: 26px; flex-shrink: 0; }
+.vopt h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; color: #111; }
+.vopt p { font-size: 12px; color: #999; }
+.vopt .va { margin-left: auto; font-size: 16px; color: #ccc; }
+
+/* ─── HOME HEADER ─── */
+.home-header {
+  background: linear-gradient(135deg, #00a878, #008060);
+  padding: 18px 20px 22px;
+  flex-shrink: 0;
+}
+.home-header .greet { font-size: 13px; color: rgba(255,255,255,.75); margin-bottom: 2px; }
+.home-header .name { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 14px; }
+
+.stats-row { display: flex; gap: 10px; }
+.stat-chip {
+  background: rgba(255,255,255,.18);
+  border-radius: 12px; padding: 10px 12px;
+  flex: 1; text-align: center;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.2);
+}
+.stat-chip .sn { font-size: 20px; font-weight: 900; color: #fff; display: block; }
+.stat-chip .sl { font-size: 10px; color: rgba(255,255,255,.75); line-height: 1.3; }
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex; background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1; padding: 12px 8px;
+  background: none; border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: #bbb; cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color .2s, border-color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn.a { color: #00a878; border-bottom-color: #00a878; }
+
+/* ─── ELECTION ITEM ─── */
+.el-item {
+  background: #fff; border-radius: 18px;
+  padding: 16px; margin-bottom: 12px;
+  cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  transition: transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.el-item:active { transform: scale(.98); }
+
+.el-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.el-name { font-size: 15px; font-weight: 800; color: #111; flex: 1; padding-right: 8px; line-height: 1.3; }
+.badge {
+  font-size: 10px; font-weight: 800;
+  padding: 4px 9px; border-radius: 20px; flex-shrink: 0;
+}
+.badge-open { background: #e8f5f0; color: #007a55; }
+.badge-soon { background: #fff3e0; color: #d07000; }
+.badge-done { background: #f0f0f0; color: #888; }
+
+.el-org { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+.el-timer { font-size: 12px; font-weight: 700; color: #00a878; }
+.el-timer.g { color: #888; }
+
+/* ─── ELECTION DETAIL ─── */
+.el-hero {
+  background: linear-gradient(135deg, #00a878, #008060);
+  padding: 20px; text-align: center;
+  flex-shrink: 0;
+}
+.el-hero .eh-icon { font-size: 44px; margin-bottom: 10px; }
+.el-hero h2 { font-size: 18px; font-weight: 900; color: #fff; margin-bottom: 4px; line-height: 1.3; }
+.el-hero p { font-size: 13px; color: rgba(255,255,255,.75); }
+
+.info-card {
+  background: #fff; border-radius: 18px;
+  padding: 4px 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.info-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 13px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.info-row:last-child { border-bottom: none; }
+.ik { font-size: 13px; color: #999; }
+.iv { font-size: 13px; font-weight: 700; color: #111; }
+.iv.g { color: #00a878; }
+
+/* ─── BOTTOM ACTION ─── */
+.bottom-bar {
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  padding: 14px 20px 20px;
+  flex-shrink: 0;
+}
+
+/* ─── CANDIDATES ─── */
+.cand-card {
+  background: #fff; border-radius: 18px;
+  padding: 14px 16px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; border: 2px solid transparent;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  transition: border-color .2s, background .2s, transform .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cand-card:active { transform: scale(.98); }
+.cand-card.sel { border-color: #00a878; background: #f0fbf7; }
+
+.cav { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.cav.g { background: #e8f5f0; }
+.cav.p { background: #eeebff; }
+.cav.o { background: #fff3e0; }
+
+.cn h4 { font-size: 15px; font-weight: 800; color: #111; margin-bottom: 2px; }
+.cn p { font-size: 12px; color: #999; }
+
+.radio {
+  margin-left: auto;
+  width: 22px; height: 22px;
+  border-radius: 50%; border: 2px solid #ddd;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s;
+}
+.cand-card.sel .radio { background: #00a878; border-color: #00a878; }
+.radio-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity .2s; }
+.cand-card.sel .radio-dot { opacity: 1; }
+
+/* ─── CONFIRM ─── */
+.confirm-box {
+  background: #fff; border-radius: 20px;
+  padding: 24px 20px; text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+.confirm-box .big-e { font-size: 48px; margin-bottom: 12px; }
+.confirm-box h3 { font-size: 17px; font-weight: 800; color: #111; margin-bottom: 8px; }
+.confirm-name { font-size: 22px; font-weight: 900; color: #00a878; margin: 8px 0 4px; }
+.confirm-box .sub { font-size: 13px; color: #999; line-height: 1.4; }
+
+.warn-note {
+  background: #fff8e6; border-radius: 14px;
+  padding: 12px 14px; font-size: 13px;
+  color: #7a5a00; line-height: 1.5;
+  display: flex; gap: 10px; margin-bottom: 14px;
+}
+.warn-note .wi { font-size: 18px; flex-shrink: 0; }
+
+/* ─── PROOF SCREEN ─── */
+.proof-page {
+  background: #111 !important;
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 28px;
+  text-align: center;
+}
+
+.spin-wrap { position: relative; width: 100px; height: 100px; margin-bottom: 28px; }
+.ring1 {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 4px solid rgba(0,168,120,.2);
+  border-top-color: #00a878;
+  animation: spin 1.2s linear infinite;
+}
+.ring2 {
+  position: absolute; inset: 16px;
+  border-radius: 50%;
+  border: 3px solid rgba(108,79,255,.2);
+  border-bottom-color: #6c4fff;
+  animation: spin 1.8s linear infinite reverse;
+}
+.ring-icon {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.proof-title { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+.proof-sub { font-size: 14px; color: rgba(255,255,255,.55); line-height: 1.6; max-width: 240px; margin: 0 auto 28px; }
+
+.proof-steps { width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 8px; }
+.ps {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.06); border-radius: 12px;
+  padding: 12px 14px; font-size: 13px; font-weight: 700;
+  color: rgba(255,255,255,.35); transition: all .4s;
+}
+.ps.done { background: rgba(0,168,120,.15); color: #00c896; }
+.ps .psi { font-size: 16px; flex-shrink: 0; }
+
+/* ─── SUCCESS ─── */
+.success-page {
+  background: #fff !important;
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px 24px; text-align: center;
+}
+.success-ring {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: #e8f5f0; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 52px; margin: 0 auto 24px;
+  animation: pop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { from { transform: scale(.5); opacity:0; } to { transform: scale(1); opacity:1; } }
+.success-title { font-size: 26px; font-weight: 900; color: #111; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: #888; line-height: 1.6; max-width: 240px; margin: 0 auto 24px; }
+.receipt {
+  background: #f0fbf7; border: 2px solid #b3e6d5;
+  border-radius: 16px; padding: 14px 18px;
+  text-align: left; width: 100%; max-width: 280px; margin: 0 auto 24px;
+}
+.receipt .rl { font-size: 10px; font-weight: 800; color: #00a878; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.receipt .rv { font-size: 14px; font-family: monospace; color: #333; }
+.receipt .rs { font-size: 12px; color: #2d7a5f; margin-top: 4px; }
+
+/* ─── RESULTS ─── */
+.result-bar { margin-bottom: 14px; }
+.rb-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.rb-wrap { background: #f0f0f0; border-radius: 8px; height: 12px; overflow: hidden; }
+.rb-fill { height: 100%; border-radius: 8px; transition: width 1s ease; width: 0; }
+
+/* ─── ORGANIZER ─── */
+.form-block { margin-bottom: 16px; }
+.form-ta {
+  width: 100%; padding: 12px 14px;
+  border-radius: 14px; border: 2px solid #eee;
+  font-family: 'Nunito', sans-serif; font-size: 15px;
+  color: #111; background: #fff; outline: none;
+  resize: none; height: 80px; transition: border-color .2s;
+}
+.form-ta:focus { border-color: #00a878; }
+.upload-zone {
+  border: 2px dashed #ddd; border-radius: 14px;
+  padding: 22px; text-align: center; cursor: pointer; color: #bbb;
+}
+.upload-zone .uz-icon { font-size: 28px; margin-bottom: 6px; }
+.upload-zone p { font-size: 13px; }
+
+.monitor-card {
+  background: #fff; border-radius: 18px;
+  padding: 4px 16px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.prog-bar-wrap { background: #f0f0f0; border-radius: 8px; height: 14px; overflow: hidden; margin-top: 6px; }
+.prog-bar { height: 100%; background: #00a878; border-radius: 8px; transition: width 1s ease; }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  display: flex; background: #fff;
+  border-top: 1px solid #f0f0f0;
+  padding: 8px 0 14px;
+  flex-shrink: 0;
+}
+.bnav {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  color: #ccc; font-size: 10px; font-weight: 700;
+  transition: color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.bnav.a { color: #00a878; }
+.bnav .bi { font-size: 20px; }
+
+/* desktop centering label */
+.device-label {
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  color: #aaa;
+  margin-top: 16px;
+  display: none;
+}
+
+@media (min-width: 480px) { .device-label { display: block; } }
+</style>
+</head>
+<body>
+
+<div>
+<div class="phone-shell">
+  <div class="phone-screen">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="dynamic-island"></div>
+      <div class="status-icons">
+        <span>●●●</span>
+        <span>WiFi</span>
+        <span>🔋</span>
+      </div>
+    </div>
+
+    <!-- APP AREA -->
+    <div class="app-area">
+
+      <!-- ══ WELCOME ══ -->
+      <div id="pg-welcome" class="page active">
+        <div class="welcome-bg">
+          <div class="app-icon">🗳️</div>
+          <div class="app-title">Vote<span>ZK</span></div>
+          <p class="app-tagline">Vote privately.<br/>Results you can trust.</p>
+        </div>
+        <div class="welcome-bottom">
+          <h3>Welcome!</h3>
+          <p>Safe, private voting from your phone. Your vote is always secret.</p>
+          <button class="btn-green" onclick="go('pg-role')">Get Started</button>
+          <button class="btn-outline" onclick="go('pg-home')">I Have an Account</button>
+        </div>
+      </div>
+
+      <!-- ══ CHOOSE ROLE ══ -->
+      <div id="pg-role" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-welcome')">←</button>
+          <h2>Who are you?</h2>
+        </div>
+        <div class="scroll-body pad">
+          <p class="section-sub" style="margin-bottom:18px;">Choose your role to get started</p>
+          <div class="role-card" onclick="go('pg-phone')">
+            <div class="ri g">🧑‍💼</div>
+            <div>
+              <h3>I'm a Voter</h3>
+              <p>Cast my vote in an election</p>
+            </div>
+            <span class="arr">›</span>
+          </div>
+          <div class="role-card" onclick="go('pg-org-create')">
+            <div class="ri p">🏛️</div>
+            <div>
+              <h3>I'm an Organizer</h3>
+              <p>Create and run an election</p>
+            </div>
+            <span class="arr">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PHONE ══ -->
+      <div id="pg-phone" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-role')">←</button>
+          <h2>Phone Number</h2>
+        </div>
+        <div class="pdots"><div class="pd a"></div><div class="pd"></div><div class="pd"></div></div>
+        <div class="scroll-body pad">
+          <div class="section-heading">Enter your number</div>
+          <p class="section-sub">We'll send you a one-time code</p>
+          <label class="inp-label">Phone Number</label>
+          <div class="inp-row">
+            <select class="inp" style="font-size:13px;padding:14px 6px;">
+              <option>🇳🇬 +234</option>
+              <option>🇬🇭 +233</option>
+              <option>🇰🇪 +254</option>
+              <option>🇿🇦 +27</option>
+            </select>
+            <input class="inp" type="tel" placeholder="080 0000 0000"/>
+          </div>
+          <div class="note">
+            <span class="ni">🔐</span>
+            <span>Your number is <strong>never stored</strong>. Only a private proof is saved on your phone.</span>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn-green" onclick="go('pg-otp')">Send Code →</button>
+        </div>
+      </div>
+
+      <!-- ══ OTP ══ -->
+      <div id="pg-otp" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-phone')">←</button>
+          <h2>Enter Code</h2>
+        </div>
+        <div class="pdots"><div class="pd d"></div><div class="pd a"></div><div class="pd"></div></div>
+        <div class="scroll-body pad">
+          <div class="section-heading">Check your SMS</div>
+          <p class="section-sub">Enter the 6-digit code we sent you</p>
+          <div class="otp-row">
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,0)"/>
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,1)"/>
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,2)"/>
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,3)"/>
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,4)"/>
+            <input class="otp-b" maxlength="1" type="number" oninput="otpN(this,5)"/>
+          </div>
+          <p style="text-align:center;font-size:13px;color:#aaa;">Didn't get it? <span style="color:#00a878;font-weight:700;cursor:pointer;">Resend</span></p>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn-green" onclick="go('pg-verify')">Verify →</button>
+        </div>
+      </div>
+
+      <!-- ══ VERIFY IDENTITY ══ -->
+      <div id="pg-verify" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-otp')">←</button>
+          <h2>Verify Identity</h2>
+        </div>
+        <div class="pdots"><div class="pd d"></div><div class="pd d"></div><div class="pd a"></div></div>
+        <div class="scroll-body pad">
+          <div class="section-heading">Prove you're eligible</div>
+          <p class="section-sub">Your details stay on your phone only</p>
+          <div class="vopt" onclick="selVerify(this)">
+            <span class="vi">🪪</span>
+            <div><h4>National ID / NIN / BVN</h4><p>For government elections</p></div>
+            <span class="va">›</span>
+          </div>
+          <div class="vopt" onclick="selVerify(this)">
+            <span class="vi">🎓</span>
+            <div><h4>Student ID</h4><p>For university elections</p></div>
+            <span class="va">›</span>
+          </div>
+          <div class="vopt" onclick="selVerify(this)">
+            <span class="vi">💳</span>
+            <div><h4>Connect Wallet</h4><p>For DAO voting</p></div>
+            <span class="va">›</span>
+          </div>
+          <div class="note" style="margin-top:8px;">
+            <span class="ni">🔐</span>
+            <span>We receive only a <strong>proof</strong>. Never your actual ID details.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ HOME ══ -->
+      <div id="pg-home" class="page">
+        <div class="home-header">
+          <div class="greet">Good morning 👋</div>
+          <div class="name">Your Elections</div>
+          <div class="stats-row">
+            <div class="stat-chip"><span class="sn">2</span><span class="sl">Open Now</span></div>
+            <div class="stat-chip"><span class="sn">1</span><span class="sl">Voted</span></div>
+            <div class="stat-chip"><span class="sn">3</span><span class="sl">Upcoming</span></div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn a" onclick="switchTab(this,'t-open')">Open</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-soon')">Upcoming</button>
+          <button class="tab-btn" onclick="switchTab(this,'t-past')">Past</button>
+        </div>
+        <div class="scroll-body" style="padding:16px 16px 8px;">
+          <div id="t-open">
+            <div class="el-item" onclick="go('pg-detail')">
+              <div class="el-top"><div class="el-name">Student Union President 2025</div><div class="badge badge-open">OPEN</div></div>
+              <div class="el-org">University of Lagos</div>
+              <div class="el-timer">⏱ Closes in 6 hours</div>
+            </div>
+            <div class="el-item" onclick="go('pg-detail')">
+              <div class="el-top"><div class="el-name">Community Development Vote</div><div class="badge badge-open">OPEN</div></div>
+              <div class="el-org">Ikeja Community Council</div>
+              <div class="el-timer">⏱ Closes in 2 days</div>
+            </div>
+          </div>
+          <div id="t-soon" style="display:none;">
+            <div class="el-item">
+              <div class="el-top"><div class="el-name">Faculty Rep Election</div><div class="badge badge-soon">SOON</div></div>
+              <div class="el-org">Faculty of Engineering</div>
+              <div class="el-timer" style="color:#d07000;">🗓 Starts in 3 days</div>
+            </div>
+          </div>
+          <div id="t-past" style="display:none;">
+            <div class="el-item" onclick="go('pg-results')">
+              <div class="el-top"><div class="el-name">DAO Treasury Proposal #12</div><div class="badge badge-done">ENDED</div></div>
+              <div class="el-org">BuildDAO</div>
+              <div class="el-timer g">✅ You voted · See Results</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="bnav a"><span class="bi">🏠</span>Home</div>
+          <div class="bnav" onclick="go('pg-home')"><span class="bi">🗳️</span>Vote</div>
+          <div class="bnav"><span class="bi">📋</span>History</div>
+          <div class="bnav"><span class="bi">⚙️</span>Settings</div>
+        </div>
+      </div>
+
+      <!-- ══ ELECTION DETAIL ══ -->
+      <div id="pg-detail" class="page">
+        <div class="el-hero">
+          <div class="eh-icon">🏫</div>
+          <h2>Student Union President 2025</h2>
+          <p>University of Lagos</p>
+        </div>
+        <div class="scroll-body" style="padding:16px;">
+          <div class="info-card">
+            <div class="info-row"><span class="ik">Status</span><span class="iv g">🟢 Open Now</span></div>
+            <div class="info-row"><span class="ik">Closes</span><span class="iv">Today 6:00 PM</span></div>
+            <div class="info-row"><span class="ik">Eligible</span><span class="iv">12,400 students</span></div>
+            <div class="info-row"><span class="ik">Votes cast</span><span class="iv">3,821 (31%)</span></div>
+          </div>
+          <div class="note">
+            <span class="ni">🔐</span>
+            <span>Your vote is <strong>100% private</strong>. Not even the university can see who you chose.</span>
+          </div>
+          <p style="font-size:13px;color:#888;line-height:1.5;">All registered students can vote once. Results are mathematically verified.</p>
+        </div>
+        <div class="bottom-bar" style="display:flex;gap:10px;">
+          <button class="btn-outline" style="flex:1;padding:14px;" onclick="go('pg-home')">← Back</button>
+          <button class="btn-green" style="flex:2;margin:0;" onclick="go('pg-candidates')">Vote Now →</button>
+        </div>
+      </div>
+
+      <!-- ══ CANDIDATES ══ -->
+      <div id="pg-candidates" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-detail')">←</button>
+          <h2>Choose Candidate</h2>
+        </div>
+        <div class="scroll-body pad" style="padding-top:14px;">
+          <p style="font-size:13px;color:#888;margin-bottom:16px;">Tap to select. Take your time — you can change your mind before confirming.</p>
+          <div class="cand-card" id="c1" onclick="pickC('c1','Adaeze Okafor')">
+            <div class="cav g">👩🏾‍💼</div>
+            <div class="cn"><h4>Adaeze Okafor</h4><p>Engineering · 300L</p></div>
+            <div class="radio"><div class="radio-dot"></div></div>
+          </div>
+          <div class="cand-card" id="c2" onclick="pickC('c2','Emeka Nwosu')">
+            <div class="cav p">👨🏽‍💼</div>
+            <div class="cn"><h4>Emeka Nwosu</h4><p>Law · 400L</p></div>
+            <div class="radio"><div class="radio-dot"></div></div>
+          </div>
+          <div class="cand-card" id="c3" onclick="pickC('c3','Fatima Al-Hassan')">
+            <div class="cav o">👩🏽‍💼</div>
+            <div class="cn"><h4>Fatima Al-Hassan</h4><p>Medicine · 500L</p></div>
+            <div class="radio"><div class="radio-dot"></div></div>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn-green" id="cont-btn" style="opacity:.4;pointer-events:none;" onclick="go('pg-confirm')">Continue →</button>
+        </div>
+      </div>
+
+      <!-- ══ CONFIRM ══ -->
+      <div id="pg-confirm" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-candidates')">←</button>
+          <h2>Confirm Vote</h2>
+        </div>
+        <div class="scroll-body pad">
+          <div class="confirm-box">
+            <div class="big-e">🗳️</div>
+            <h3>You are voting for:</h3>
+            <div class="confirm-name" id="conf-name">Adaeze Okafor</div>
+            <p class="sub">Student Union President 2025<br/>University of Lagos</p>
+          </div>
+          <div class="warn-note">
+            <span class="wi">⚠️</span>
+            <span><strong>This cannot be changed</strong> once submitted. Are you sure?</span>
+          </div>
+          <div class="note">
+            <span class="ni">🔐</span>
+            <span>Nobody — not even VoteZK — can see who you voted for.</span>
+          </div>
+        </div>
+        <div class="bottom-bar" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-green" style="margin:0;" onclick="startProof()">✓ Yes, Submit My Vote</button>
+          <button class="btn-ghost" onclick="go('pg-candidates')">← Go Back &amp; Change</button>
+        </div>
+      </div>
+
+      <!-- ══ PROOF ══ -->
+      <div id="pg-proof" class="page">
+        <div class="proof-page">
+          <div class="spin-wrap">
+            <div class="ring1"></div>
+            <div class="ring2"></div>
+            <div class="ring-icon">🔐</div>
+          </div>
+          <div class="proof-title">Securing Your Vote</div>
+          <p class="proof-sub">Creating a private proof that your vote is valid — without revealing your choice.</p>
+          <div class="proof-steps">
+            <div class="ps done"><span class="psi">✅</span> Confirming you're eligible</div>
+            <div class="ps" id="ps2"><span class="psi" id="ps2i">⏳</span> Checking you haven't voted yet</div>
+            <div class="ps" id="ps3"><span class="psi" id="ps3i">⏳</span> Sending your vote securely</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SUCCESS ══ -->
+      <div id="pg-success" class="page">
+        <div class="success-page">
+          <div class="success-ring">✅</div>
+          <div class="success-title">Vote Cast!</div>
+          <p class="success-sub">Your vote is counted. Your identity and choice are completely private.</p>
+          <div class="receipt">
+            <div class="rl">Your Vote Receipt</div>
+            <div class="rv">ZK-0x3f4a…b91c</div>
+            <div class="rs">Use this to verify your vote was counted</div>
+          </div>
+          <button class="btn-green" style="max-width:280px;" onclick="go('pg-home')">Back to Home</button>
+        </div>
+      </div>
+
+      <!-- ══ RESULTS ══ -->
+      <div id="pg-results" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-home')">←</button>
+          <h2>Results</h2>
+        </div>
+        <div class="scroll-body pad">
+          <div style="background:#e8f5f0;border-radius:16px;padding:14px;margin-bottom:16px;text-align:center;">
+            <div style="font-size:13px;font-weight:800;color:#2d7a5f;">✅ Results Verified by ZK Proof</div>
+            <div style="font-size:12px;color:#2d7a5f;margin-top:2px;">Every vote was counted correctly</div>
+          </div>
+          <div style="font-size:17px;font-weight:900;margin-bottom:2px;">DAO Treasury Proposal #12</div>
+          <div style="font-size:12px;color:#aaa;margin-bottom:18px;">BuildDAO · 847 total votes</div>
+          <div class="result-bar">
+            <div class="rb-top"><span>✅ Approve</span><span style="color:#00a878;">61%</span></div>
+            <div class="rb-wrap"><div class="rb-fill" style="background:#00a878;" data-w="61%"></div></div>
+          </div>
+          <div class="result-bar">
+            <div class="rb-top"><span>❌ Reject</span><span style="color:#e05050;">31%</span></div>
+            <div class="rb-wrap"><div class="rb-fill" style="background:#e05050;" data-w="31%"></div></div>
+          </div>
+          <div class="result-bar">
+            <div class="rb-top"><span>⏸ Abstain</span><span style="color:#aaa;">8%</span></div>
+            <div class="rb-wrap"><div class="rb-fill" style="background:#bbb;" data-w="8%"></div></div>
+          </div>
+          <div style="background:#f0fbf7;border:2px solid #b3e6d5;border-radius:14px;padding:14px;text-align:center;margin-top:8px;">
+            <div style="font-size:13px;color:#888;margin-bottom:4px;">Your vote was included</div>
+            <div style="font-size:14px;font-weight:800;color:#00a878;">✅ Verified by ZK receipt</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ORG CREATE ══ -->
+      <div id="pg-org-create" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-role')">←</button>
+          <h2>Create Election</h2>
+        </div>
+        <div class="scroll-body pad">
+          <div class="form-block">
+            <label class="inp-label">Election Title</label>
+            <input class="inp" type="text" placeholder="e.g. Student Union President 2025"/>
+          </div>
+          <div class="form-block">
+            <label class="inp-label">Description</label>
+            <textarea class="form-ta" placeholder="Who can vote? What is being decided?"></textarea>
+          </div>
+          <div class="form-block">
+            <label class="inp-label">Candidates / Options</label>
+            <input class="inp" type="text" placeholder="Candidate 1" style="margin-bottom:10px;"/>
+            <input class="inp" type="text" placeholder="Candidate 2" style="margin-bottom:10px;"/>
+            <div style="border:2px dashed #ddd;border-radius:12px;padding:12px;text-align:center;color:#ccc;cursor:pointer;font-size:14px;">+ Add another</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:16px;">
+            <div style="flex:1;"><label class="inp-label">Start</label><input class="inp" type="date"/></div>
+            <div style="flex:1;"><label class="inp-label">End</label><input class="inp" type="date"/></div>
+          </div>
+          <div class="form-block">
+            <label class="inp-label">Voter List (CSV)</label>
+            <div class="upload-zone">
+              <div class="uz-icon">📂</div>
+              <p>Tap to upload</p>
+            </div>
+          </div>
+          <div class="note">
+            <span class="ni">🔐</span>
+            <span>Voter list is <strong>deleted immediately</strong> after processing. Only an anonymous proof is kept.</span>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn-green" onclick="go('pg-org-monitor')">Deploy Election →</button>
+        </div>
+      </div>
+
+      <!-- ══ ORG MONITOR ══ -->
+      <div id="pg-org-monitor" class="page">
+        <div class="top-bar">
+          <button class="back-btn" onclick="go('pg-org-create')">←</button>
+          <h2>Live Monitor</h2>
+        </div>
+        <div class="scroll-body pad">
+          <div style="background:linear-gradient(135deg,#00a878,#008060);border-radius:18px;padding:16px;margin-bottom:16px;text-align:center;">
+            <div style="font-size:12px;color:rgba(255,255,255,.8);margin-bottom:4px;">🟢 Election is Live</div>
+            <div style="font-size:18px;font-weight:900;color:#fff;">Student Union President 2025</div>
+          </div>
+          <div class="monitor-card">
+            <div class="info-row"><span class="ik">Eligible Voters</span><span class="iv">12,400</span></div>
+            <div class="info-row"><span class="ik">Votes Cast</span><span class="iv g">3,821</span></div>
+            <div class="info-row"><span class="ik">Time Left</span><span class="iv">6h 22m</span></div>
+            <div class="info-row"><span class="ik">Participation</span><span class="iv g">31%</span></div>
+          </div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:8px;">Participation Rate</div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar" id="mon-bar" style="width:0%;"></div>
+          </div>
+          <div class="note" style="margin-top:16px;">
+            <span class="ni">📊</span>
+            <span>You can only see <strong>total counts</strong>. Individual votes are always private.</span>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn-green" onclick="go('pg-results')">Publish Results</button>
+        </div>
+      </div>
+
+    </div><!-- /app-area -->
+  </div><!-- /phone-screen -->
+</div><!-- /phone-shell -->
+<p class="device-label">VoteZK · Interactive Prototype</p>
+</div>
+
+<script>
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active','exit-left');
+  });
+  const pg = document.getElementById(id);
+  if (!pg) return;
+  pg.classList.add('active');
+
+  if (id === 'pg-org-monitor') {
+    setTimeout(() => { const b = document.getElementById('mon-bar'); if (b) b.style.width = '31%'; }, 400);
+  }
+  if (id === 'pg-results') {
+    setTimeout(() => {
+      document.querySelectorAll('.rb-fill').forEach(b => { b.style.width = b.getAttribute('data-w'); });
+    }, 400);
+  }
+  // reset proof steps on re-entry
+  if (id !== 'pg-proof') {
+    const p2 = document.getElementById('ps2'), p3 = document.getElementById('ps3');
+    const p2i = document.getElementById('ps2i'), p3i = document.getElementById('ps3i');
+    if (p2) { p2.classList.remove('done'); p2i.textContent = '⏳'; }
+    if (p3) { p3.classList.remove('done'); p3i.textContent = '⏳'; }
+  }
+}
+
+function switchTab(el, tid) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('a'));
+  el.classList.add('a');
+  ['t-open','t-soon','t-past'].forEach(id => {
+    const el2 = document.getElementById(id);
+    if (el2) el2.style.display = id === tid ? 'block' : 'none';
+  });
+}
+
+let chosen = '';
+function pickC(id, name) {
+  document.querySelectorAll('.cand-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById(id).classList.add('sel');
+  chosen = name;
+  const cn = document.getElementById('conf-name');
+  if (cn) cn.textContent = name;
+  const btn = document.getElementById('cont-btn');
+  if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'all'; }
+}
+
+function selVerify(el) {
+  document.querySelectorAll('.vopt').forEach(v => v.classList.remove('sel'));
+  el.classList.add('sel');
+  setTimeout(() => go('pg-home'), 350);
+}
+
+function startProof() {
+  go('pg-proof');
+  const p2 = document.getElementById('ps2'), p3 = document.getElementById('ps3');
+  const p2i = document.getElementById('ps2i'), p3i = document.getElementById('ps3i');
+  setTimeout(() => { p2.classList.add('done'); p2i.textContent = '✅'; }, 1500);
+  setTimeout(() => { p3.classList.add('done'); p3i.textContent = '✅'; }, 3000);
+  setTimeout(() => go('pg-success'), 4200);
+}
+
+function otpN(el, idx) {
+  el.classList.toggle('ok', el.value.length > 0);
+  const boxes = document.querySelectorAll('.otp-b');
+  if (el.value && idx < 5) boxes[idx + 1].focus();
+}
+</script>
+</body>
+</html>
